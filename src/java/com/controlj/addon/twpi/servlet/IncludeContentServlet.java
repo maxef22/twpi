@@ -41,18 +41,33 @@ public class IncludeContentServlet extends HttpServlet {
         response.setContentType("text/html; charset=UTF-8");
         String contextPath = request.getContextPath();
 
-        // Параметр page=board отдаёт простое табло (только плашки помещений).
+        // Какой экран показать: index (по умолчанию), board, tile, room.
         String page = request.getParameter("page");
-        String target = "/index.html";
-        if (page != null && page.trim().equalsIgnoreCase("board")) {
+        String target;
+        if ("board".equals(page)) {
             target = "/board.jsp";
+        } else if ("tile".equals(page)) {
+            target = "/tile.jsp";
+        } else if ("room".equals(page)) {
+            target = "/room.jsp";
+        } else {
+            target = "/index.html";
         }
+        boolean perRoom = "/tile.jsp".equals(target) || "/room.jsp".equals(target);
 
-        // Период можно передать параметром days (число суток).
         String query = "?embed=1";
-        String days = request.getParameter("days");
-        if (days != null && days.trim().matches("\\d{1,3}")) {
-            query += "&days=" + days.trim();
+        String number = digits(request.getParameter("n"));
+        String index = digits(request.getParameter("i"));
+        if (perRoom) {
+            if (number != null) {
+                query += "&n=" + number;
+            } else if (index != null) {
+                query += "&i=" + index;
+            }
+        }
+        String days = digits(request.getParameter("days"));
+        if (days != null) {
+            query += "&days=" + days;
         }
 
         PrintWriter out = response.getWriter();
@@ -66,5 +81,22 @@ public class IncludeContentServlet extends HttpServlet {
                 + "title=\"TWPI\"></iframe>");
         out.write("</div>");
         out.flush();
+    }
+
+    /** Строка только из цифр или null — параметры приходят из адреса. */
+    private static String digits(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 6) {
+            return null;
+        }
+        for (int i = 0; i < trimmed.length(); i++) {
+            if (!Character.isDigit(trimmed.charAt(i))) {
+                return null;
+            }
+        }
+        return trimmed;
     }
 }

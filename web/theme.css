@@ -409,3 +409,68 @@ footer code { font-size: 11.5px; }
 
 /* ссылка «простой вид» в шапке админской страницы */
 .header-link { margin-left: auto; }
+
+/* ---------- плашка одного помещения (tile.jsp) ----------
+   Размер задаёт элемент «Add-on Content», поэтому шрифты масштабируются
+   от vmin — плашка читается и в 300x180, и в 900x400. */
+
+body.tile { margin: 0; height: 100vh; overflow: hidden; background: var(--bg); }
+
+.tile-wrap { height: 100%; padding: 8px; box-sizing: border-box; }
+
+.tile-card {
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25em;
+    padding: 0.9em 1.1em;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 6px solid #4a5560;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tile-name {
+    font-size: clamp(11px, 3.1vmin, 20px);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tile-value {
+    font-size: clamp(26px, 15vmin, 92px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.tile-unit { font-size: 0.32em; font-weight: 500; color: var(--muted); margin-left: 0.35em; }
+
+.tile-sub {
+    font-size: clamp(10px, 2.9vmin, 17px);
+    color: var(--muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tile-card.good { border-left-color: var(--good); }
+.tile-card.warn { border-left-color: var(--warn); }
+.tile-card.bad  { border-left-color: var(--bad); }
+.tile-card.err  { border-left-color: #566069; }
+.tile-card.err .tile-value { color: var(--muted); font-size: clamp(18px, 8vmin, 46px); }
+
+/* ---------- дашборд помещения в кадре WebCTRL ---------- */
+
+.embedded .back, .embedded .controls { display: none; }
+.embedded .top { margin-bottom: 10px; }
+.embedded .wrap { padding: 10px 12px 18px; }

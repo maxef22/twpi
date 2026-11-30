@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.3.1">
+<link rel="stylesheet" href="theme.css?v=0.5.0">
 </head>
-<body>
+<body id="pageBody">
 <div class="wrap">
 
     <div class="top">
@@ -274,7 +274,22 @@
 
     $("refresh").addEventListener("click", load);
     $("days").addEventListener("change", load);
+
+    // Режим встраивания: страница открыта в кадре WebCTRL (include_content)
+    var EMBED = queryParam("embed") === "1";
+    if (EMBED) { document.body.className += " embedded"; }
+
+    // Период можно зафиксировать ссылкой: room.jsp?i=0&days=90
+    var daysParam = queryParam("days");
+    if (daysParam && /^\d+$/.test(daysParam)) {
+        var option = $("days").querySelector('option[value="' + daysParam + '"]');
+        if (option) { $("days").value = daysParam; }
+    }
+
     load();
+
+    // В кадре кнопок нет — обновляем сами
+    if (EMBED) { setInterval(load, 5 * 60 * 1000); }
 }());
 </script>
 </body>
