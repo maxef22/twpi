@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.1">
+<link rel="stylesheet" href="theme.css?v=0.5.2">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -295,6 +295,17 @@
 
     // В кадре кнопок нет — обновляем сами
     if (EMBED) { setInterval(load, 5 * 60 * 1000); }
+
+    // ?debug=1 — строка для настройки встраивания
+    if (queryParam("debug") === "1") {
+        var dbg = document.createElement("div");
+        dbg.style.cssText = "font:11px monospace;color:#7fd39b;background:#0009;"
+            + "padding:3px 6px;margin-top:8px;border-radius:6px;white-space:nowrap;overflow:hidden";
+        dbg.textContent = "debug: " + window.location.href
+            + " | окно " + window.innerWidth + "x" + window.innerHeight
+            + " | " + (window.top === window ? "top" : "iframe");
+        document.body.appendChild(dbg);
+    }
 }());
 </script>
 </body>

@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.1">
+    <link rel="stylesheet" href="theme.css?v=0.5.2">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -131,6 +131,19 @@
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });
+
+    // ?debug=1 — строка для настройки встраивания: видно, сохранился ли адрес,
+    // какой ширины бокс и в кадре ли страница.
+    if (/[?&]debug=1/.test(window.location.search)) {
+        var dbg = document.createElement("p");
+        dbg.className = "board-status";
+        dbg.style.color = "#7fd39b";
+        dbg.textContent = "debug: " + window.location.href
+            + " | окно " + window.innerWidth + "x" + window.innerHeight
+            + " | " + (window.top === window ? "top" : "iframe")
+            + " | сетка " + $("roomsHost").clientWidth + "px";
+        document.body.appendChild(dbg);
+    }
 }());
 </script>
 </body>

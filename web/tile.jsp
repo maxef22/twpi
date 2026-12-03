@@ -34,7 +34,7 @@
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TWPI — помещение</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.1">
+    <link rel="stylesheet" href="theme.css?v=0.5.2">
 </head>
 <body class="tile">
 <div class="tile-wrap">
@@ -135,6 +135,17 @@
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });
+
+    // ?debug=1 — строка для настройки встраивания
+    if (/[?&]debug=1/.test(window.location.search)) {
+        var dbg = document.createElement("div");
+        dbg.style.cssText = "position:fixed;left:0;bottom:0;font:10px monospace;color:#7fd39b;"
+            + "background:#0009;padding:2px 4px;max-width:100%;overflow:hidden;white-space:nowrap";
+        dbg.textContent = "n=" + (INDEX + 1) + " days=" + DAYS + " | "
+            + window.location.search + " | " + window.innerWidth + "x" + window.innerHeight
+            + " | " + (window.top === window ? "top" : "iframe");
+        document.body.appendChild(dbg);
+    }
 }());
 </script>
 </body>
