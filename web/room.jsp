@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.0">
+<link rel="stylesheet" href="theme.css?v=0.5.1">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -251,6 +251,11 @@
 
     function load() {
         var index = parseInt(queryParam("i"), 10);
+        if (isNaN(index)) {
+            // include_content передаёт номер помещения как n (1-based)
+            var nParam = parseInt(queryParam("n"), 10);
+            if (!isNaN(nParam)) { index = nParam - 1; }
+        }
         if (isNaN(index) || index < 0) {
             showError("Не указано помещение. Откройте его из списка на главной странице.");
             return;

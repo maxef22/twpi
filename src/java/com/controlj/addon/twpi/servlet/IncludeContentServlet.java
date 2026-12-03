@@ -42,7 +42,12 @@ public class IncludeContentServlet extends HttpServlet {
         String contextPath = request.getContextPath();
 
         // Какой экран показать: index (по умолчанию), board, tile, room.
-        String page = request.getParameter("page");
+        // Имя параметра — screen: page WebCTRL забирает себе и подставляет
+        // значение как имя JSP (page=board -> запрос /board.jsp).
+        String page = request.getParameter("screen");
+        if (page == null) {
+            page = request.getParameter("page");
+        }
         String target;
         if ("board".equals(page)) {
             target = "/board.jsp";

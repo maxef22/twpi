@@ -55,6 +55,20 @@
         <url-pattern>/include_script</url-pattern>
     </servlet-mapping>
 
+    <!-- Адресация экранов одного помещения без параметров: /tile/3 и /dash/3 -->
+    <servlet>
+        <servlet-name>RoomViewServlet</servlet-name>
+        <servlet-class>com.controlj.addon.twpi.servlet.RoomViewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>RoomViewServlet</servlet-name>
+        <url-pattern>/tile/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>RoomViewServlet</servlet-name>
+        <url-pattern>/dash/*</url-pattern>
+    </servlet-mapping>
+
     <session-config>
         <session-timeout>30</session-timeout>
     </session-config>
