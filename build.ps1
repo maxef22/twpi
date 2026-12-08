@@ -144,29 +144,39 @@ $asciiText = Convert-ToAsciiHtml $indexText
 $maxRooms = 40
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 for ($n = 1; $n -le $maxRooms; $n++) {
+    # JSP: forward с запасным redirect; параметр days пробрасывается дальше
     $page = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%'
-    $page += ' String target = "/room.jsp?i=' + ($n - 1) + '&embed=1";'
+    $page += ' String days = request.getParameter("days");'
+    $page += ' if (days != null && !days.matches("\\d{1,3}")) { days = null; }'
+    $page += ' String target = "/room.jsp?i=' + ($n - 1) + '&embed=1" + (days == null ? "" : "&days=" + days);'
     $page += ' try { request.getRequestDispatcher(target).forward(request, response); }'
     $page += ' catch (Throwable t) { if (!response.isCommitted()) { response.sendRedirect(request.getContextPath() + target); } }'
     $page += ' %>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.jsp"), $page, $utf8)
 
     $page = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%'
-    $page += ' String target = "/tile.jsp?n=' + $n + '";'
+    $page += ' String days = request.getParameter("days");'
+    $page += ' if (days != null && !days.matches("\\d{1,3}")) { days = null; }'
+    $page += ' String target = "/tile.jsp?n=' + $n + '" + (days == null ? "" : "&days=" + days);'
     $page += ' try { request.getRequestDispatcher(target).forward(request, response); }'
     $page += ' catch (Throwable t) { if (!response.isCommitted()) { response.sendRedirect(request.getContextPath() + target); } }'
     $page += ' %>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.jsp"), $page, $utf8)
 
-    # Запасной вариант совсем без серверной логики: статический HTML с meta refresh.
-    # Работает даже если в контексте аддона недоступен RequestDispatcher.
+    # Статический HTML: переадресация скриптом, чтобы сохранить ?days=
+    $base = 'room.jsp?i=' + ($n - 1) + '&embed=1'
     $html = '<!doctype html><html><head><meta charset="utf-8">'
-    $html += '<meta http-equiv="refresh" content="0;url=room.jsp?i=' + ($n - 1) + '&embed=1">'
+    $html += '<noscript><meta http-equiv="refresh" content="0;url=' + $base + '"></noscript>'
+    $html += '<script>(function(){var m=/[?&]days=(\d{1,3})/.exec(location.search||"");'
+    $html += 'location.replace("' + $base + '"+(m?"&days="+m[1]:""));}());</script>'
     $html += '</head><body></body></html>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.html"), $html, $utf8)
 
+    $base = 'tile.jsp?n=' + $n
     $html = '<!doctype html><html><head><meta charset="utf-8">'
-    $html += '<meta http-equiv="refresh" content="0;url=tile.jsp?n=' + $n + '">'
+    $html += '<noscript><meta http-equiv="refresh" content="0;url=' + $base + '"></noscript>'
+    $html += '<script>(function(){var m=/[?&]days=(\d{1,3})/.exec(location.search||"");'
+    $html += 'location.replace("' + $base + '"+(m?"&days="+m[1]:""));}());</script>'
     $html += '</head><body></body></html>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.html"), $html, $utf8)
 }
