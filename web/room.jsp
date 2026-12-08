@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.9">
+<link rel="stylesheet" href="theme.css?v=0.5.10">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -43,11 +43,6 @@
     </section>
 
     <section class="card">
-        <h2>Датчики помещения</h2>
-        <table id="sensors"><tbody></tbody></table>
-    </section>
-
-    <section class="card">
         <h2 id="chartTitle">История</h2>
         <div class="chart">
             <div class="y-axis" id="yAxis"></div>
@@ -58,6 +53,12 @@
         </div>
         <div class="hint" id="chartHint">Столбик — TWPI за интервал, лет. Незавершённый интервал считается по имеющимся часам.</div>
     </section>
+
+    <!-- Служебная таблица: свёрнута, чтобы не занимать место в дашборде -->
+    <details class="card">
+        <summary>Датчики помещения</summary>
+        <table id="sensors"><tbody></tbody></table>
+    </details>
 
 </div>
 
