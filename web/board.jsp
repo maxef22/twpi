@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.3">
+    <link rel="stylesheet" href="theme.css?v=0.5.4">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -134,6 +134,18 @@
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });
+
+    // Если страница открыта в узком боксе элемента «Add-on Content», показываем
+    // подсказку: плашки не встанут в несколько колонок, пока не увеличат Width.
+    if (window.top !== window && window.innerWidth < 480) {
+        var hint = document.createElement("p");
+        hint.className = "board-status";
+        hint.style.color = "#d8a13a";
+        hint.textContent = "Бокс " + window.innerWidth
+            + " px — увеличьте Width у элемента «Add-on Content» и растяните рамку,"
+            + " тогда плашки встанут в несколько колонок";
+        document.body.appendChild(hint);
+    }
 
     // ?debug=1 — строка для настройки встраивания: видно, сохранился ли адрес,
     // какой ширины бокс и в кадре ли страница.
