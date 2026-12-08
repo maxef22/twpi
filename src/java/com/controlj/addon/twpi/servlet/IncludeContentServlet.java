@@ -76,13 +76,15 @@ public class IncludeContentServlet extends HttpServlet {
         }
 
         PrintWriter out = response.getWriter();
+        // Плашка живёт на чёрной подложке — так аккуратнее смотрится в WebCTRL.
+        String background = "/tile.jsp".equals(target) ? "#000" : "#1b1e22";
         // Размер задаёт сам элемент «Add-on Content»: iframe занимает весь бокс,
         // внутри страница прокручивается. min-height — на случай, если контейнер
         // ещё не получил высоту.
         out.write("<div class=\"twpi-embed\" style=\"width:100%;height:100%;"
                 + "min-height:160px;margin:0;overflow:hidden\">");
         out.write("<iframe src=\"" + contextPath + target + query + "\" "
-                + "style=\"width:100%;height:100%;border:0;display:block;background:#1b1e22\" "
+                + "style=\"width:100%;height:100%;border:0;display:block;background:" + background + "\" "
                 + "title=\"TWPI\"></iframe>");
         out.write("</div>");
         out.flush();

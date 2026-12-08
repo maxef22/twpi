@@ -415,7 +415,7 @@ footer code { font-size: 11.5px; }
    Размер задаёт элемент «Add-on Content», поэтому шрифты масштабируются
    от vmin — плашка читается и в 300x180, и в 900x400. */
 
-body.tile { margin: 0; height: 100vh; overflow: hidden; background: var(--bg); }
+body.tile { margin: 0; height: 100vh; overflow: hidden; background: #000; }
 
 .tile-wrap { height: 100%; padding: 8px; box-sizing: border-box; }
 

@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.2">
+    <link rel="stylesheet" href="theme.css?v=0.5.3">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -75,6 +75,9 @@
                         if (!body.ok) { throw new Error(body.error || ("HTTP " + response.status)); }
                         return body;
                     });
+                }).catch(function (e) {
+                    if (index < bases.length) { return attempt(); }
+                    throw e;
                 });
         }
         return attempt();
