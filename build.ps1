@@ -144,13 +144,31 @@ $asciiText = Convert-ToAsciiHtml $indexText
 $maxRooms = 40
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 for ($n = 1; $n -le $maxRooms; $n++) {
-    $dash = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>'
-    $dash += '<% request.getRequestDispatcher("/room.jsp?i=' + ($n - 1) + '&embed=1").forward(request, response); %>'
-    [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.jsp"), $dash, $utf8)
+    $page = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%'
+    $page += ' String target = "/room.jsp?i=' + ($n - 1) + '&embed=1";'
+    $page += ' try { request.getRequestDispatcher(target).forward(request, response); }'
+    $page += ' catch (Throwable t) { if (!response.isCommitted()) { response.sendRedirect(request.getContextPath() + target); } }'
+    $page += ' %>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.jsp"), $page, $utf8)
 
-    $tile = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>'
-    $tile += '<% request.getRequestDispatcher("/tile.jsp?n=' + $n + '").forward(request, response); %>'
-    [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.jsp"), $tile, $utf8)
+    $page = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%'
+    $page += ' String target = "/tile.jsp?n=' + $n + '";'
+    $page += ' try { request.getRequestDispatcher(target).forward(request, response); }'
+    $page += ' catch (Throwable t) { if (!response.isCommitted()) { response.sendRedirect(request.getContextPath() + target); } }'
+    $page += ' %>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.jsp"), $page, $utf8)
+
+    # Запасной вариант совсем без серверной логики: статический HTML с meta refresh.
+    # Работает даже если в контексте аддона недоступен RequestDispatcher.
+    $html = '<!doctype html><html><head><meta charset="utf-8">'
+    $html += '<meta http-equiv="refresh" content="0;url=room.jsp?i=' + ($n - 1) + '&embed=1">'
+    $html += '</head><body></body></html>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.html"), $html, $utf8)
+
+    $html = '<!doctype html><html><head><meta charset="utf-8">'
+    $html += '<meta http-equiv="refresh" content="0;url=tile.jsp?n=' + $n + '">'
+    $html += '</head><body></body></html>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.html"), $html, $utf8)
 }
 
 Copy-Item -LiteralPath (Join-Path $root "web\WEB-INF\web.xml") -Destination $webinfDir
