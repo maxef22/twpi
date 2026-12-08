@@ -6,6 +6,18 @@
 
     <display-name>TWPI — индекс сохранности</display-name>
 
+    <!-- Адресация экранов помещения без параметров: /twpi/dash1 и /twpi/tile3.
+         Элемент «Add-on Content» не передаёт строку запроса, поэтому номер
+         помещения кодируется в имени пути. -->
+    <filter>
+        <filter-name>RoomPathFilter</filter-name>
+        <filter-class>com.controlj.addon.twpi.servlet.RoomPathFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RoomPathFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
     <servlet>
         <servlet-name>CalcServlet</servlet-name>
         <servlet-class>com.controlj.addon.twpi.servlet.CalcServlet</servlet-class>

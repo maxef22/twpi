@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.4">
+<link rel="stylesheet" href="theme.css?v=0.5.5">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -260,7 +260,8 @@
             if (!isNaN(nParam)) { index = nParam - 1; }
         }
         if (isNaN(index) || index < 0) {
-            showError("Не указано помещение. Откройте его из списка на главной странице.");
+            // Без номера не ругаемся: показываем список помещений.
+            window.location.replace("board.jsp");
             return;
         }
         var days = $("days").value;
