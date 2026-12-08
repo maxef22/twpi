@@ -1,4 +1,23 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%
+    // Номер помещения и период читаем НА СЕРВЕРЕ: элемент «Add-on Content»
+    // передаёт их параметрами (n, days) — так же, как для tile.jsp, который
+    // в этом окружении работает. Forward из отдельного JSP здесь недоступен,
+    // поэтому всё делает сама страница.
+    String paramIndex = "null";
+    String paramDays = "null";
+    String nParam = request.getParameter("n");
+    String iParam = request.getParameter("i");
+    String daysParam = request.getParameter("days");
+    if (nParam != null && nParam.trim().matches("\\d{1,3}")) {
+        paramIndex = String.valueOf(Integer.parseInt(nParam.trim()) - 1);
+    } else if (iParam != null && iParam.trim().matches("\\d{1,3}")) {
+        paramIndex = String.valueOf(Integer.parseInt(iParam.trim()));
+    }
+    if (daysParam != null && daysParam.trim().matches("\\d{1,3}")) {
+        paramDays = String.valueOf(Integer.parseInt(daysParam.trim()));
+    }
+%>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -6,7 +25,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.13">
+<link rel="stylesheet" href="theme.css?v=0.5.14">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -65,6 +84,10 @@
 <script>
 (function () {
     "use strict";
+
+    // Значения, прочитанные сервером из параметров запроса (n / i / days)
+    var SERVER_INDEX = <%= paramIndex %>;
+    var SERVER_DAYS = <%= paramDays %>;
 
     var $ = function (id) { return document.getElementById(id); };
 
@@ -258,8 +281,12 @@
         var index = parseInt(queryParam("i"), 10);
         if (isNaN(index)) {
             // include_content передаёт номер помещения как n (1-based)
-            var nParam = parseInt(queryParam("n"), 10);
-            if (!isNaN(nParam)) { index = nParam - 1; }
+            var nQuery = parseInt(queryParam("n"), 10);
+            if (!isNaN(nQuery)) { index = nQuery - 1; }
+        }
+        if (isNaN(index) && SERVER_INDEX !== null) {
+            // номер пришёл параметром запроса — его прочитал сервер
+            index = SERVER_INDEX;
         }
         if (isNaN(index) || index < 0) {
             // Без номера не ругаемся: показываем список помещений, но с пояснением.
@@ -313,6 +340,10 @@
     // Период можно зафиксировать ссылкой: room.jsp?i=0&days=400.
     // Любое число в диапазоне 7…550: если такого пункта нет в списке, добавляем.
     var daysParam = daysFromEnvironment();
+    if (!daysParam && SERVER_DAYS !== null) {
+        // период пришёл параметром запроса — его прочитал сервер
+        daysParam = String(SERVER_DAYS);
+    }
     if (daysParam) {
         var wanted = String(parseInt(daysParam, 10));
         if (parseInt(wanted, 10) >= 7 && parseInt(wanted, 10) <= 550) {
