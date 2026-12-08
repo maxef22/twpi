@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.6">
+    <link rel="stylesheet" href="theme.css?v=0.5.7">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -135,6 +135,18 @@
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });
+
+    // Переход с room.jsp без номера помещения: показываем список, но объясняем,
+    // что для дашборда нужен адрес вида dash3 (номер в пути).
+    if (/[?&]from=room/.test(window.location.search)) {
+        var note = document.createElement("p");
+        note.className = "board-status";
+        note.style.color = "#d8a13a";
+        note.textContent = "Номер помещения не передан — показан список. "
+            + "Для дашборда помещения укажите в Content Path адрес вида dash3, "
+            + "где 3 — номер помещения (в диалоге свойств элемента «Add-on Content»).";
+        document.body.insertBefore(note, document.body.firstChild);
+    }
 
     // Если страница открыта в узком боксе элемента «Add-on Content», показываем
     // подсказку: плашки не встанут в несколько колонок, пока не увеличат Width.
