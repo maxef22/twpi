@@ -163,20 +163,29 @@ for ($n = 1; $n -le $maxRooms; $n++) {
     $page += ' %>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.jsp"), $page, $utf8)
 
+    # Период ищем в своём адресе, в адресе родительского кадра WebCTRL и в referrer:
+    # WebCTRL передаёт его во внешнем кадре как ...%26days%3D400
+    $daysJs = '(function(){var d=null,m;m=/[?&]days=(\d{1,3})/.exec(location.search||"");'
+    $daysJs += 'if(m)d=m[1];'
+    $daysJs += 'if(!d){try{if(parent&&parent!==window){var p=parent.location.href||"";'
+    $daysJs += 'm=/[?&]days=(\d{1,3})/.exec(p)||/days(?:%3D|=)(\d{1,3})/i.exec(p);if(m)d=m[1];}}catch(e){}}'
+    $daysJs += 'if(!d){m=/days(?:%3D|=)(\d{1,3})/i.exec(document.referrer||"");if(m)d=m[1];}'
+    $daysJs += 'return d;})()'
+
     # Статический HTML: переадресация скриптом, чтобы сохранить ?days=
     $base = 'room.jsp?i=' + ($n - 1) + '&embed=1'
     $html = '<!doctype html><html><head><meta charset="utf-8">'
     $html += '<noscript><meta http-equiv="refresh" content="0;url=' + $base + '"></noscript>'
-    $html += '<script>(function(){var m=/[?&]days=(\d{1,3})/.exec(location.search||"");'
-    $html += 'location.replace("' + $base + '"+(m?"&days="+m[1]:""));}());</script>'
+    $html += '<script>var d=' + $daysJs + ';'
+    $html += 'location.replace("' + $base + '"+(d?"&days="+d:""));</script>'
     $html += '</head><body></body></html>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.html"), $html, $utf8)
 
     $base = 'tile.jsp?n=' + $n
     $html = '<!doctype html><html><head><meta charset="utf-8">'
     $html += '<noscript><meta http-equiv="refresh" content="0;url=' + $base + '"></noscript>'
-    $html += '<script>(function(){var m=/[?&]days=(\d{1,3})/.exec(location.search||"");'
-    $html += 'location.replace("' + $base + '"+(m?"&days="+m[1]:""));}());</script>'
+    $html += '<script>var d=' + $daysJs + ';'
+    $html += 'location.replace("' + $base + '"+(d?"&days="+d:""));</script>'
     $html += '</head><body></body></html>'
     [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.html"), $html, $utf8)
 }

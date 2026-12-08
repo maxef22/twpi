@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.12">
+<link rel="stylesheet" href="theme.css?v=0.5.13">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -290,10 +290,30 @@
     var EMBED = queryParam("embed") === "1";
     if (EMBED) { document.body.className += " embedded"; }
 
+    /**
+     * Период из адреса. WebCTRL вставляет аддон через свой кадр
+     * (/ _common/lvl5/includes/addons/addon_content.jsp?addon=twpi&…&days=400),
+     * поэтому параметр может быть не в нашем location, а в адресе родителя
+     * или в referrer — там он ещё и закодирован как %26days%3D400.
+     */
+    function daysFromEnvironment() {
+        var m = /[?&]days=(\d{1,3})/.exec(window.location.search || "");
+        if (m) { return m[1]; }
+        try {
+            if (window.parent && window.parent !== window) {
+                var parentUrl = window.parent.location.href || "";
+                m = /[?&]days=(\d{1,3})/.exec(parentUrl) || /days(?:%3D|=)(\d{1,3})/i.exec(parentUrl);
+                if (m) { return m[1]; }
+            }
+        } catch (ignored) { /* другой origin — доступа нет */ }
+        m = /days(?:%3D|=)(\d{1,3})/i.exec(document.referrer || "");
+        return m ? m[1] : null;
+    }
+
     // Период можно зафиксировать ссылкой: room.jsp?i=0&days=400.
     // Любое число в диапазоне 7…550: если такого пункта нет в списке, добавляем.
-    var daysParam = queryParam("days");
-    if (daysParam && /^\d+$/.test(daysParam)) {
+    var daysParam = daysFromEnvironment();
+    if (daysParam) {
         var wanted = String(parseInt(daysParam, 10));
         if (parseInt(wanted, 10) >= 7 && parseInt(wanted, 10) <= 550) {
             var select = $("days");
