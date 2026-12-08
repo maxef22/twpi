@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.11">
+<link rel="stylesheet" href="theme.css?v=0.5.12">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -290,11 +290,22 @@
     var EMBED = queryParam("embed") === "1";
     if (EMBED) { document.body.className += " embedded"; }
 
-    // Период можно зафиксировать ссылкой: room.jsp?i=0&days=90
+    // Период можно зафиксировать ссылкой: room.jsp?i=0&days=400.
+    // Любое число в диапазоне 7…550: если такого пункта нет в списке, добавляем.
     var daysParam = queryParam("days");
     if (daysParam && /^\d+$/.test(daysParam)) {
-        var option = $("days").querySelector('option[value="' + daysParam + '"]');
-        if (option) { $("days").value = daysParam; }
+        var wanted = String(parseInt(daysParam, 10));
+        if (parseInt(wanted, 10) >= 7 && parseInt(wanted, 10) <= 550) {
+            var select = $("days");
+            var option = select.querySelector('option[value="' + wanted + '"]');
+            if (!option) {
+                option = document.createElement("option");
+                option.value = wanted;
+                option.textContent = wanted + " дней";
+                select.appendChild(option);
+            }
+            select.value = wanted;
+        }
     }
 
     load();
