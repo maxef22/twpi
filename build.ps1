@@ -138,6 +138,21 @@ $indexText = [System.IO.File]::ReadAllText($indexPath, [System.Text.Encoding]::U
 $asciiText = Convert-ToAsciiHtml $indexText
 [System.IO.File]::WriteAllText($indexPath, $asciiText, [System.Text.Encoding]::ASCII)
 
+# Экраны конкретного помещения без параметров: /twpi/dash3.jsp и /twpi/tile3.jsp.
+# Обычные JSP-файлы, поэтому работают даже там, где фильтры из web.xml
+# не подхватываются (WebCTRL читает их при старте контекста).
+$maxRooms = 40
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+for ($n = 1; $n -le $maxRooms; $n++) {
+    $dash = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>'
+    $dash += '<% request.getRequestDispatcher("/room.jsp?i=' + ($n - 1) + '&embed=1").forward(request, response); %>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "dash$n.jsp"), $dash, $utf8)
+
+    $tile = '<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>'
+    $tile += '<% request.getRequestDispatcher("/tile.jsp?n=' + $n + '").forward(request, response); %>'
+    [System.IO.File]::WriteAllText((Join-Path $webappDir "tile$n.jsp"), $tile, $utf8)
+}
+
 Copy-Item -LiteralPath (Join-Path $root "web\WEB-INF\web.xml") -Destination $webinfDir
 Copy-Item -Path (Join-Path $classesDir "*") -Destination (Join-Path $webinfDir "classes") -Recurse
 Copy-Item -LiteralPath $jsonJar -Destination (Join-Path $webinfDir "lib")
