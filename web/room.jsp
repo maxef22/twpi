@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.5">
+<link rel="stylesheet" href="theme.css?v=0.5.6">
 </head>
 <body id="pageBody">
 <div class="wrap">
@@ -98,6 +98,7 @@
                 return Promise.reject(new Error("не удалось запросить " + path));
             }
             var url = bases[index++] + path;
+            var startedAt = Date.now();
             return fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" })
                 .then(function (response) {
                     if (response.status === 404 && index < bases.length) { return attempt(); }
@@ -298,7 +299,7 @@
     load();
 
     // В кадре кнопок нет — обновляем сами
-    if (EMBED) { setInterval(load, 5 * 60 * 1000); }
+    if (EMBED) { setInterval(function () { if (!document.hidden) { load(); } }, 10 * 60 * 1000); }
 
     // ?debug=1 — строка для настройки встраивания
     if (queryParam("debug") === "1") {

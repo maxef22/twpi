@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — индекс сохранности</title>
-<link rel="stylesheet" href="theme.css?v=0.5.5">
+<link rel="stylesheet" href="theme.css?v=0.5.6">
 </head>
 <body>
 <main class="wrap">
@@ -235,6 +235,7 @@
                     + " (пробовали " + bases.join(", ") + ")"));
             }
             var url = bases[index++] + path;
+            var startedAt = Date.now();
             var request;
             try {
                 request = fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
@@ -272,7 +273,13 @@
         var button = $("refreshRooms");
         button.disabled = true;
         var idleLabel = button.textContent;
+        var startedMs = Date.now();
         button.textContent = "Считаю…";
+        // Видно, что работа идёт: первое чтение истории после перезапуска сервера
+        // может занять десятки секунд.
+        var timer = setInterval(function () {
+            button.textContent = "Считаю… " + Math.round((Date.now() - startedMs) / 1000) + " с";
+        }, 1000);
         var request;
         try {
             request = getJson("api/all?days=" + encodeURIComponent(days) + (force ? "&fresh=1" : ""));
@@ -294,6 +301,7 @@
                 $("roomsEmpty").textContent = "Не удалось получить список помещений: " + (e.message || e);
             })
             .then(function () {
+                clearInterval(timer);
                 button.disabled = false;
                 button.textContent = idleLabel;
             });

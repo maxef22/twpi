@@ -34,7 +34,7 @@
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TWPI — помещение</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.5">
+    <link rel="stylesheet" href="theme.css?v=0.5.6">
 </head>
 <body class="tile">
 <div class="tile-wrap">
@@ -51,7 +51,7 @@
 
     var INDEX = <%= indexValue %>;
     var DAYS = <%= days %>;
-    var REFRESH_MS = 5 * 60 * 1000;
+    var REFRESH_MS = 10 * 60 * 1000;
     var $ = function (id) { return document.getElementById(id); };
 
     function fmt(value) {
@@ -75,6 +75,7 @@
                 return Promise.reject(new Error("не удалось запросить " + path));
             }
             var url = bases[index++] + path;
+            var startedAt = Date.now();
             return fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" })
                 .then(function (response) {
                     if (response.status === 404 && index < bases.length) { return attempt(); }
@@ -134,7 +135,7 @@
     }
 
     load();
-    setInterval(load, REFRESH_MS);
+    setInterval(function () { if (!document.hidden) { load(); } }, REFRESH_MS);
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });

@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.5">
+    <link rel="stylesheet" href="theme.css?v=0.5.6">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -33,7 +33,7 @@
     "use strict";
 
     var DAYS = <%= days %>;
-    var REFRESH_MS = 5 * 60 * 1000;
+    var REFRESH_MS = 10 * 60 * 1000;
     var $ = function (id) { return document.getElementById(id); };
 
     function fmt(value) {
@@ -63,6 +63,7 @@
                 return Promise.reject(new Error("не удалось запросить " + path));
             }
             var url = bases[index++] + path;
+            var startedAt = Date.now();
             return fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" })
                 .then(function (response) {
                     if (response.status === 404 && index < bases.length) { return attempt(); }
@@ -130,7 +131,7 @@
     }
 
     load();
-    setInterval(load, REFRESH_MS);
+    setInterval(function () { if (!document.hidden) { load(); } }, REFRESH_MS);
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { load(); }
     });

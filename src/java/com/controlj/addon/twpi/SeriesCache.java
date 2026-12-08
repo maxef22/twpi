@@ -48,6 +48,13 @@ public final class SeriesCache {
 
     private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<String, Entry>();
 
+    /**
+     * Чтения из WebCTRL идут по одному: DirectAccess плохо переносит параллельные
+     * запросы истории, а несколько открытых экранов легко запускают их десятками.
+     * Пока один поток читает, остальные ждут здесь и потом берут готовое из кэша.
+     */
+    private static final Object READ_LOCK = new Object();
+
     private SeriesCache() {
     }
 
@@ -62,15 +69,24 @@ public final class SeriesCache {
             return cached.series;
         }
 
-        long from = now - LOOKBACK_DAYS * 24L * 3600L * 1000L;
-        HourlySeries series = TrendReader.read(tree, address, from, now);
-        if (series.isOk()) {
-            if (entries.size() >= MAX_ENTRIES) {
-                evict(now);
+        synchronized (READ_LOCK) {
+            // пока ждали очередь, этот адрес мог прочитать другой поток
+            now = System.currentTimeMillis();
+            cached = entries.get(address);
+            if (cached != null && now - cached.loadedAt < TTL_MS) {
+                return cached.series;
             }
-            entries.put(address, new Entry(series, now));
+
+            long from = now - LOOKBACK_DAYS * 24L * 3600L * 1000L;
+            HourlySeries series = TrendReader.read(tree, address, from, now);
+            if (series.isOk()) {
+                if (entries.size() >= MAX_ENTRIES) {
+                    evict(now);
+                }
+                entries.put(address, new Entry(series, now));
+            }
+            return series;
         }
-        return series;
     }
 
     /** Возраст данных по адресу в секундах или -1, если в кэше нет. */
