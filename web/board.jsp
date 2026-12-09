@@ -20,7 +20,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.6.3">
+    <link rel="stylesheet" href="theme.css?v=0.7.0">
 </head>
 <body class="board">
 <div class="wrap board-wrap">
@@ -106,7 +106,8 @@
                 + 'покрытие ' + Math.round((room.coverage || 0) * 100) + ' %'
                 + '</div>';
         }
-        return '<div class="' + className + '"><h3>' + esc(room.name) + '</h3>' + body + '</div>';
+        return '<a class="' + className + '" href="room.jsp?i=' + room.index
+            + '&embed=1&from=board"><h3>' + esc(room.name) + '</h3>' + body + '</a>';
     }
 
     function clock() {

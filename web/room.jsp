@@ -25,7 +25,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.6.3">
+<link rel="stylesheet" href="theme.css?v=0.7.0">
 <style>html { background: #000; }</style>
 </head>
 <body id="pageBody" class="roomview">
@@ -35,7 +35,10 @@
 
     <section class="card" id="mainCard">
         <div class="card-head">
-            <h2 id="name">Помещение</h2>
+            <div class="card-title">
+                <a class="back-mini hidden" id="backLink" href="board.jsp" title="К списку помещений">&lsaquo;</a>
+                <h2 id="name">Помещение</h2>
+            </div>
             <select id="days" class="period-select" title="Период расчёта">
                 <option value="7">7 дней</option>
                 <option value="30" selected>30 дней</option>
@@ -284,6 +287,11 @@
     // Режим встраивания: страница открыта в кадре WebCTRL (include_content)
     var EMBED = queryParam("embed") === "1";
     if (EMBED) { document.body.className += " embedded"; }
+
+    // Пришли из табло — показываем стрелку возврата
+    if (queryParam("from") === "board" && $("backLink")) {
+        $("backLink").classList.remove("hidden");
+    }
 
     /**
      * Период из адреса. WebCTRL вставляет аддон через свой кадр
