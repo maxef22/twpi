@@ -3,7 +3,7 @@ package com.controlj.addon.twpi;
 /** Версия аддона — единственное место, где она меняется. */
 public final class Version {
 
-    public static final String VERSION = "0.7.2";
+    public static final String VERSION = "0.7.3";
 
     private Version() {
     }
