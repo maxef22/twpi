@@ -454,6 +454,11 @@ footer code { font-size: 11.5px; }
    включало полосы прокрутки и снизу просвечивал фон html. */
 body.roomview { background: #000; }
 
+/* Нижние отступы съедали почти всё свободное место и включали прокрутку
+   даже когда содержимое помещалось в кадр. */
+body.roomview .wrap { padding-bottom: 10px; }
+body.roomview .card:last-child { margin-bottom: 0; }
+
 /* ссылка «простой вид» в шапке админской страницы */
 .header-link { margin-left: auto; }
 

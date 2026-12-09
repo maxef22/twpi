@@ -25,7 +25,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.6.1">
+<link rel="stylesheet" href="theme.css?v=0.6.2">
 <style>html { background: #000; }</style>
 </head>
 <body id="pageBody" class="roomview">
