@@ -485,6 +485,8 @@ body.tile { margin: 0; height: 100vh; overflow: hidden; background: #000; }
 }
 
 .tile-name {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: clamp(11px, 3.1vmin, 20px);
     color: var(--muted);
     text-transform: uppercase;
@@ -493,6 +495,39 @@ body.tile { margin: 0; height: 100vh; overflow: hidden; background: #000; }
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Строка шапки плашки: название слева, выбор периода в правом верхнем углу.
+   Селект позиционируем абсолютно — так он не зависит от flex-раскладки карточки. */
+.tile-card { position: relative; }
+
+.tile-name {
+    max-width: calc(100% - 4.5em);
+    font-size: clamp(11px, 3.1vmin, 20px);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tile-period {
+    position: absolute;
+    top: .55em;
+    right: .6em;
+    width: auto;
+    min-height: 0;
+    height: 1.9em;
+    padding: 0 .25em;
+    font-size: clamp(9px, 2.7vmin, 13px);
+    line-height: 1;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--panel-2);
+    color: var(--muted);
+    z-index: 2;
 }
 
 .tile-value {

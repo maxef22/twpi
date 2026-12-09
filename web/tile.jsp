@@ -26,6 +26,17 @@
     }
     if (days < 7) { days = 7; }
     if (days > 550) { days = 550; }
+
+    // Ширину бокса WebCTRL передаёт параметром w_ctx. Без неё body растягивается
+    // по содержимому (длинная подпись) и правый край уезжает за кадр.
+    String bodyStyle = "";
+    String wCtx = request.getParameter("w_ctx");
+    if (wCtx != null && wCtx.trim().matches("\\d{2,4}")) {
+        int ctxWidth = Integer.parseInt(wCtx.trim());
+        if (ctxWidth >= 120) {
+            bodyStyle = " style=\"width:" + ctxWidth + "px;min-width:" + ctxWidth + "px\"";
+        }
+    }
 %>
 <!DOCTYPE html>
 <html lang="ru">
@@ -34,11 +45,18 @@
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TWPI — помещение</title>
-    <link rel="stylesheet" href="theme.css?v=0.5.19">
+    <link rel="stylesheet" href="theme.css?v=0.6.0">
 </head>
-<body class="tile">
+<body class="tile"<%= bodyStyle %>>
 <div class="tile-wrap">
     <div class="tile-card" id="card">
+        <select class="tile-period" id="days" title="Период расчёта">
+            <option value="7">7 дн.</option>
+            <option value="30">30 дн.</option>
+            <option value="90">90 дн.</option>
+            <option value="365">365 дн.</option>
+            <option value="550">550 дн.</option>
+        </select>
         <div class="tile-name" id="name">Помещение</div>
         <div class="tile-value"><span id="twpi">—</span><span class="tile-unit">лет</span></div>
         <div class="tile-sub" id="sub"></div>
@@ -132,6 +150,19 @@
                 $("sub").textContent = e.message || String(e);
                 paint("err");
             });
+    }
+
+    // Период выбирается прямо на плашке — пересчитываем без перезагрузки
+    var periodSelect = $("days");
+    if (periodSelect) {
+        periodSelect.value = String(DAYS);
+        periodSelect.addEventListener("change", function () {
+            var next = parseInt(periodSelect.value, 10);
+            if (!isNaN(next) && next >= 7) {
+                DAYS = next;
+                load();
+            }
+        });
     }
 
     load();
