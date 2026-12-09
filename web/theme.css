@@ -448,6 +448,9 @@ footer code { font-size: 11.5px; }
     .board .room-card .sub { font-size: 11.5px; margin-top: 6px; }
 }
 
+/* Дашборд помещения: чёрная подложка под карточками, как у плашки */
+body.room { background: #000; }
+
 /* ссылка «простой вид» в шапке админской страницы */
 .header-link { margin-left: auto; }
 

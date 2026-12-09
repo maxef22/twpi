@@ -25,9 +25,9 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.15">
+<link rel="stylesheet" href="theme.css?v=0.5.16">
 </head>
-<body id="pageBody">
+<body id="pageBody" class="room">
 <div class="wrap">
 
     <div id="error" class="error" style="display:none"></div>
@@ -67,12 +67,6 @@
         </div>
         <div class="hint" id="chartHint">Столбик — TWPI за интервал, лет. Незавершённый интервал считается по имеющимся часам.</div>
     </section>
-
-    <!-- Служебная таблица: свёрнута, чтобы не занимать место в дашборде -->
-    <details class="card">
-        <summary>Датчики помещения</summary>
-        <table id="sensors"><tbody></tbody></table>
-    </details>
 
 </div>
 
@@ -217,20 +211,6 @@
                 stat(fmt(data.rhMin) + "…" + fmt(data.rhMax) + " %", "Влажность, мин…макс");
             $("notes").textContent = (data.notes || []).join(" ");
         }
-
-        var rows = (data.sensors || []).map(function (sensor) {
-            var problem = sensor.tError || sensor.rhError;
-            return "<tr>"
-                + "<td>" + esc(sensor.name) + "</td>"
-                + "<td><code>" + esc(sensor.t || "—") + "</code></td>"
-                + "<td><code>" + esc(sensor.rh || "—") + "</code></td>"
-                + "<td>" + (sensor.tSamples === undefined ? "—" : sensor.tSamples) + " / "
-                + (sensor.rhSamples === undefined ? "—" : sensor.rhSamples) + "</td>"
-                + "<td class=\"" + (problem ? "bad" : "good") + "\">" + (problem ? esc(problem) : "ok") + "</td>"
-                + "</tr>";
-        }).join("");
-        $("sensors").innerHTML = "<tr><th>Датчик</th><th>Тренд температуры</th><th>Тренд влажности</th>"
-            + "<th>Сэмплов T / RH</th><th>Состояние</th></tr>" + rows;
 
         var buckets = data.buckets || [];
         var granularity = data.granularity || "month";
