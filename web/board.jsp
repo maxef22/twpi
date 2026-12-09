@@ -13,6 +13,18 @@
     }
     if (days < 7) { days = 7; }
     if (days > 550) { days = 550; }
+
+    // Ширина бокса из WebCTRL. Без неё первый рендер идёт по узкому кадру
+    // (одна колонка), и только после перехода внутри кадра сетка становится
+    // нормальной. С фиксированной шириной вёрстка сразу правильная.
+    String bodyStyle = "";
+    String wCtx = request.getParameter("w_ctx");
+    if (wCtx != null && wCtx.trim().matches("\\d{2,4}")) {
+        int ctxWidth = Integer.parseInt(wCtx.trim());
+        if (ctxWidth >= 200) {
+            bodyStyle = " style=\"width:" + ctxWidth + "px;min-width:" + ctxWidth + "px\"";
+        }
+    }
 %>
 <!DOCTYPE html>
 <html lang="ru">
@@ -20,9 +32,9 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.7.0">
+    <link rel="stylesheet" href="theme.css?v=0.7.1">
 </head>
-<body class="board">
+<body class="board"<%= bodyStyle %>>
 <div class="wrap board-wrap">
     <div class="rooms board-rooms" id="roomsHost"></div>
     <p class="board-status" id="status">Загрузка…</p>
