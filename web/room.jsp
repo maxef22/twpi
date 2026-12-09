@@ -17,18 +17,6 @@
     if (daysParam != null && daysParam.trim().matches("\\d{1,3}")) {
         paramDays = String.valueOf(Integer.parseInt(daysParam.trim()));
     }
-
-    // WebCTRL передаёт размер бокса элемента «Add-on Content» параметрами
-    // w_ctx / h_ctx. Фиксируем по нему ширину: иначе кадр подгоняется под
-    // содержимое и «дышит» вместе с длиной подписей и числом столбиков.
-    String bodyStyle = "";
-    String wCtx = request.getParameter("w_ctx");
-    if (wCtx != null && wCtx.trim().matches("\\d{2,4}")) {
-        int ctxWidth = Integer.parseInt(wCtx.trim());
-        if (ctxWidth >= 240) {
-            bodyStyle = " style=\"width:" + ctxWidth + "px;min-width:" + ctxWidth + "px\"";
-        }
-    }
 %>
 <!doctype html>
 <html lang="ru">
@@ -37,9 +25,10 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.6.0">
+<link rel="stylesheet" href="theme.css?v=0.6.1">
+<style>html { background: #000; }</style>
 </head>
-<body id="pageBody" class="roomview"<%= bodyStyle %>>
+<body id="pageBody" class="roomview">
 <div class="wrap">
 
     <div id="error" class="error" style="display:none"></div>
