@@ -32,7 +32,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <title>TWPI — состояние помещений</title>
-    <link rel="stylesheet" href="theme.css?v=0.7.1">
+    <link rel="stylesheet" href="theme.css?v=0.7.2">
 </head>
 <body class="board"<%= bodyStyle %>>
 <div class="wrap board-wrap">
