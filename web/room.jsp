@@ -25,31 +25,26 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TWPI — помещение</title>
-<link rel="stylesheet" href="theme.css?v=0.5.14">
+<link rel="stylesheet" href="theme.css?v=0.5.15">
 </head>
 <body id="pageBody">
 <div class="wrap">
 
-    <div class="top">
-        <a class="back" href="./" title="К списку помещений">←</a>
-        <h1 id="name">Помещение</h1>
-        <div class="controls">
-            <select id="days">
+    <div id="error" class="error" style="display:none"></div>
+
+    <section class="card" id="mainCard">
+        <div class="card-head">
+            <h2 id="name">Помещение</h2>
+            <select id="days" class="period-select" title="Период расчёта">
                 <option value="7">7 дней</option>
                 <option value="30" selected>30 дней</option>
                 <option value="90">90 дней</option>
                 <option value="365">365 дней</option>
-                    <option value="550">550 дней</option>
+                <option value="550">550 дней</option>
             </select>
-            <button type="button" class="primary" id="refresh">Обновить</button>
-            <a class="link" href="rooms.jsp">Настроить</a>
         </div>
-    </div>
 
-    <div id="error" class="error" style="display:none"></div>
-
-    <section class="card" id="mainCard">
-        <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap">
+        <div class="result-head">
             <div class="value"><span id="twpi">—</span><small>лет</small></div>
             <div class="caption" id="caption"></div>
         </div>
@@ -294,23 +289,15 @@
             return;
         }
         var days = $("days").value;
-        $("refresh").disabled = true;
-        $("refresh").textContent = "Считаю…";
-
         getJson("api/room?i=" + index + "&days=" + encodeURIComponent(days) + "&months=12")
             .then(function (data) {
                 $("error").style.display = "none";
                 $("mainCard").style.display = "block";
                 render(data);
             })
-            .catch(function (e) { showError(e.message || String(e)); })
-            .then(function () {
-                $("refresh").disabled = false;
-                $("refresh").textContent = "Обновить";
-            });
+            .catch(function (e) { showError(e.message || String(e)); });
     }
 
-    $("refresh").addEventListener("click", load);
     $("days").addEventListener("change", load);
 
     // Режим встраивания: страница открыта в кадре WebCTRL (include_content)
@@ -362,7 +349,11 @@
     load();
 
     // В кадре кнопок нет — обновляем сами
-    if (EMBED) { setInterval(function () { if (!document.hidden) { load(); } }, 10 * 60 * 1000); }
+    // Кнопки «Обновить» больше нет — обновляемся сами
+    setInterval(function () { if (!document.hidden) { load(); } }, 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) { load(); }
+    });
 
     // ?debug=1 — строка для настройки встраивания
     if (queryParam("debug") === "1") {
